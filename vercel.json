@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "functions": {
+    "api/webhook.js": {
+      "maxDuration": 60,
+      "includeFiles": "questions/**"
+    },
+    "api/tick.js": {
+      "maxDuration": 60
+    }
+  }
+}

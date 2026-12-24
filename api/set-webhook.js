@@ -1,44 +1,18 @@
-require('dotenv').config();
 const { Telegraf } = require('telegraf');
 const config = require('../src/config');
 
-const bot = new Telegraf(config.BOT_TOKEN, {
-  telegram: { webhookReply: false },
-});
-
-bot.catch((err, ctx) => {
-  console.error('Bot xatolik:', err);
-});
-
-require('../src/handlers/start')(bot);
-require('../src/handlers/groups')(bot);
-require('../src/handlers/schedule')(bot);
-require('../src/handlers/poll')(bot);
-require('../src/handlers/quiz')(bot);
-require('../src/handlers/help')(bot);
-require('../src/handlers/groupCheck')(bot);
-require('../src/handlers/moderationHandler')(bot);
-
 module.exports = async (req, res) => {
-  if (req.method === 'GET') {
-    return res.status(200).send('SinfdoshBot webhook ishlayapti');
-  }
-  if (req.method !== 'POST') {
-    return res.status(405).send('Method Not Allowed');
-  }
   try {
-    let update = req.body;
-    if (typeof update === 'string') update = JSON.parse(update);
-    if (!update || !Object.keys(update).length) {
-      const chunks = [];
-      for await (const chunk of req) chunks.push(chunk);
-      update = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    }
-    console.log('UPDATE:', JSON.stringify(update));
-    await bot.handleUpdate(update);
-    return res.status(200).send('OK');
-  } catch (err) {
-    console.error('Webhook xatolik:', err);
-    return res.status(500).send('Error: ' + err.message);
+    const bot = new Telegraf(config.BOT_TOKEN);
+    const me = await bot.telegram.getMe();
+    const url = 'https://' + req.headers.host + '/api/webhook';
+    const ok = await bot.telegram.setWebhook(url, {
+      drop_pending_updates: true,
+      allowed_updates: ['message', 'callback_query', 'my_chat_member', 'chat_member']
+    });
+    const info = await bot.telegram.getWebhookInfo();
+    return res.status(200).json({ ok, bot: '@' + me.username, webhook: url, info });
+  } catch (e) {
+    return res.status(500).json({ ok: false, error: e.message });
   }
 };

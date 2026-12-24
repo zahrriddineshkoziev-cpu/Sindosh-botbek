@@ -5,9 +5,10 @@ module.exports = async (req, res) => {
   try {
     const bot = new Telegraf(config.BOT_TOKEN);
     const me = await bot.telegram.getMe();
+    const info = await bot.telegram.getWebhookInfo();
     const url = 'https://' + req.headers.host + '/api/webhook';
     const ok = await bot.telegram.setWebhook(url, { drop_pending_updates: true });
-    return res.status(200).json({ ok, bot: '@' + me.username, webhook: url });
+    return res.status(200).json({ ok, bot: '@' + me.username, webhook: url, info });
   } catch (e) {
     return res.status(500).json({ ok: false, error: e.message });
   }

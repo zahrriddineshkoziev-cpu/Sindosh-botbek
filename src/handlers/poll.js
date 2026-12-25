@@ -183,6 +183,18 @@ module.exports = (bot) => {
       );
 
       await ctx.answerCbQuery('✅ Ovozingiz qabul qilindi!');
+
+      // Hammasi ovoz bergan bo'lsa statistikani darhol chiqarish
+      const pr = await q(`SELECT group_id FROM polls WHERE id = $1`, [pollId]);
+      if (pr.rows.length > 0) {
+        const gid = pr.rows[0].group_id;
+        const vc = await q(`SELECT COUNT(*) as cnt FROM poll_votes WHERE poll_id = $1`, [pollId]);
+        let mc = 0;
+        try { mc = await ctx.telegram.getChatMembersCount(gid); } catch (e) {}
+        if (mc > 0 && Number(vc.rows[0].cnt) >= mc - 1) {
+          await sendPollStats(ctx.telegram, pollId, gid, false);
+        }
+      }
     } catch (e) {
       console.error('poll_vote xatolik:', e);
       await ctx.answerCbQuery('❌ Xatolik');
@@ -196,6 +208,12 @@ module.exports = (bot) => {
       const p = await q(`SELECT group_id FROM polls WHERE id = $1`, [pollId]);
       if (p.rows.length === 0) {
         await ctx.answerCbQuery('❌ So\'rovnoma topilmadi');
+        return;
+      }
+      const vc = await q(`SELECT COUNT(*) as cnt FROM poll_votes WHERE poll_id = $1`, [pollId]);
+      const last = await q(`SELECT COALESCE(last_stats_votes,0) as lv FROM polls WHERE id = $1`, [pollId]);
+      if (Number(vc.rows[0].cnt) <= Number(last.rows[0].lv)) {
+        await ctx.answerCbQuery('Yangi ovoz yo\'q', { show_alert: true });
         return;
       }
       await ctx.answerCbQuery('🔄 Yangilanmoqda...');
@@ -252,7 +270,7 @@ async function sendPollStats(telegram, pollId, groupId, isInitial) {
     }
 
     // "Yangi statistika" tugmasi - hamma ovoz bergan bo'lsa yo'qoladi
-    const allVoted = memberCount > 0 && votesRes.rows.length >= memberCount;
+    const allVoted = memberCount > 0 && votesRes.rows.length >= memberCount - 1;
     const kb = allVoted
       ? undefined
       : keyboards.pollStatsRefreshKeyboard(pollId);
@@ -261,7 +279,10 @@ async function sendPollStats(telegram, pollId, groupId, isInitial) {
       parse_mode: 'Markdown',
       ...(kb || {})
     });
+    await q(`UPDATE polls SET stats_sent_at = NOW(), last_stats_votes = $2 WHERE id = $1`,
+      [pollId, votesRes.rows.length]).catch(() => {});
   } catch (e) {
     console.error('sendPollStats xatolik:', e);
   }
 }
+module.exports.sendPollStats = sendPollStats;

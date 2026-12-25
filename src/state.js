@@ -1,18 +1,17 @@
-// Foydalanuvchi holatlari (in-memory)
-// Bu Map bot bir instance uchun ishlaydi.
-// Ko'p instance uchun Redis yoki DB kerak bo'ladi.
-const userStates = new Map();
+const { q } = require('./db');
 
-function setState(userId, state) {
-  userStates.set(userId, state);
+async function setState(userId, state) {
+  await q(
+    `INSERT INTO user_states (telegram_id, state) VALUES ($1, $2)
+     ON CONFLICT (telegram_id) DO UPDATE SET state = $2, updated_at = NOW()`,
+    [userId, JSON.stringify(state)]
+  );
 }
-
-function getState(userId) {
-  return userStates.get(userId);
+async function getState(userId) {
+  const r = await q(`SELECT state FROM user_states WHERE telegram_id = $1`, [userId]);
+  return r.rows[0]?.state || null;
 }
-
-function clearState(userId) {
-  userStates.delete(userId);
+async function clearState(userId) {
+  await q(`DELETE FROM user_states WHERE telegram_id = $1`, [userId]);
 }
-
-module.exports = { setState, getState, clearState, userStates };
+module.exports = { setState, getState, clearState };

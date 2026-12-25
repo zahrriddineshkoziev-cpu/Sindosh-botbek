@@ -5,6 +5,7 @@ const { q } = require('../db');
 const keyboards = require('../keyboards');
 const state = require('../state');
 const quizState = require('../quizState');
+const stickers = require('../stickers');
 const { addPoints, getGroupRating, subtractPoints } = require('../services/rating');
 const { grantTitle, incrementWinStreak, resetWinStreak, hasTitle } = require('../services/titles');
 
@@ -63,7 +64,7 @@ module.exports = (bot) => {
         return;
       }
 
-      state.setState(ctx.from.id, { type: 'quiz_select_group', subject });
+      await state.setState(ctx.from.id, { type: 'quiz_select_group', subject });
 
       await ctx.answerCbQuery(`✅ ${subject}`);
       await ctx.editMessageText(
@@ -79,7 +80,7 @@ module.exports = (bot) => {
   bot.action(/^quiz_group:(-?\d+)$/, async (ctx) => {
     try {
       const groupId = Number(ctx.match[1]);
-      const s = state.getState(ctx.from.id);
+      const s = await state.getState(ctx.from.id);
       if (!s || s.type !== 'quiz_select_group') {
         await ctx.answerCbQuery('⏱ Vaqt tugagan');
         return;
@@ -92,7 +93,7 @@ module.exports = (bot) => {
       const questions = pickQuestions(s.subject, 10);
       if (questions.length < 10) {
         await ctx.editMessageText('❌ Bu fan uchun yetarli savollar yo\'q.');
-        state.clearState(ctx.from.id);
+        await state.clearState(ctx.from.id);
         return;
       }
 
@@ -120,7 +121,7 @@ module.exports = (bot) => {
       );
 
       await q(`UPDATE quiz_sessions SET message_id = $1 WHERE id = $2`, [sent.message_id, quizId]);
-      state.clearState(ctx.from.id);
+      await state.clearState(ctx.from.id);
       await ctx.reply('✅ Viktorina guruhga yuborildi!', keyboards.mainMenu);
     } catch (e) {
       console.error('quiz_group action xatolik:', e);
@@ -394,6 +395,8 @@ async function finishQuiz(telegram, quizId) {
       resultText += `${i + 1}. ${name} — ${r.total} ball\n`;
     }
 
+    // Zo'r! stikeri g'oliblar e'lonidan oldin
+    await stickers.correct(telegram, qz.groupId);
     await telegram.sendMessage(qz.groupId, resultText, { parse_mode: 'Markdown' });
 
     await q(`UPDATE quiz_sessions SET status = 'finished' WHERE id = $1`, [quizId]);

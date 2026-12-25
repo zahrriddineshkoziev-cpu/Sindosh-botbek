@@ -16,7 +16,7 @@ module.exports = (bot) => {
         return;
       }
 
-      state.setState(ctx.from.id, { type: 'poll_name' });
+      await state.setState(ctx.from.id, { type: 'poll_name' });
       await ctx.reply('📊 *So\'rovnoma nomini kiriting:*', { parse_mode: 'Markdown' });
     } catch (e) {
       console.error('poll handler xatolik:', e);
@@ -25,14 +25,14 @@ module.exports = (bot) => {
 
   // Matnli holatlar
   bot.on('text', async (ctx, next) => {
-    const s = state.getState(ctx.from.id);
+    const s = await state.getState(ctx.from.id);
     if (!s) return next();
 
     try {
       // 1. So'rovnoma nomi
       if (s.type === 'poll_name') {
         const name = ctx.message.text.trim();
-        state.setState(ctx.from.id, { type: 'poll_question', name });
+        await state.setState(ctx.from.id, { type: 'poll_question', name });
         await ctx.reply('❓ *Savolni kiriting:*', { parse_mode: 'Markdown' });
         return;
       }
@@ -40,7 +40,7 @@ module.exports = (bot) => {
       // 2. Savol
       if (s.type === 'poll_question') {
         const question = ctx.message.text.trim();
-        state.setState(ctx.from.id, {
+        await state.setState(ctx.from.id, {
           type: 'poll_options',
           name: s.name,
           question,
@@ -75,7 +75,7 @@ module.exports = (bot) => {
           );
           const groups = groupsRes.rows;
 
-          state.setState(ctx.from.id, {
+          await state.setState(ctx.from.id, {
             type: 'poll_select_group',
             name: s.name,
             question: s.question,
@@ -95,7 +95,7 @@ module.exports = (bot) => {
           return;
         }
         s.options.push(text);
-        state.setState(ctx.from.id, s);
+        await state.setState(ctx.from.id, s);
         await ctx.reply(`✅ Variant ${s.options.length} qo'shildi. Yana kiriting yoki "✅ Tugatish" ni bosing.`);
         return;
       }
@@ -110,7 +110,7 @@ module.exports = (bot) => {
   bot.action(/^poll_group:(-?\d+)$/, async (ctx) => {
     try {
       const groupId = Number(ctx.match[1]);
-      const s = state.getState(ctx.from.id);
+      const s = await state.getState(ctx.from.id);
       if (!s || s.type !== 'poll_select_group') {
         await ctx.answerCbQuery('⏱ Vaqt tugagan');
         return;
@@ -150,7 +150,7 @@ module.exports = (bot) => {
 
       activePolls.set(pollId, { timer, groupId });
 
-      state.clearState(ctx.from.id);
+      await state.clearState(ctx.from.id);
       await ctx.reply('✅ So\'rovnoma guruhga yuborildi!', keyboards.mainMenu);
     } catch (e) {
       console.error('poll_group action xatolik:', e);

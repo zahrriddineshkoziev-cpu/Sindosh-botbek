@@ -16,7 +16,7 @@ module.exports = (bot) => {
         return;
       }
 
-      state.setState(ctx.from.id, { type: 'schedule_input' });
+      await state.setState(ctx.from.id, { type: 'schedule_input' });
 
       await ctx.reply(
         `📚 *Dars jadvalini qo'shish*\n\n` +
@@ -31,7 +31,7 @@ module.exports = (bot) => {
 
   // Jadval matnini qabul qilish
   bot.on('text', async (ctx, next) => {
-    const s = state.getState(ctx.from.id);
+    const s = await state.getState(ctx.from.id);
     if (!s || s.type !== 'schedule_input') return next();
 
     try {
@@ -56,11 +56,11 @@ module.exports = (bot) => {
 
       if (groups.length === 0) {
         await ctx.reply('❗ Sizda guruh yo\'q. Avval guruhga botni qo\'shing.', keyboards.mainMenu);
-        state.clearState(ctx.from.id);
+        await state.clearState(ctx.from.id);
         return;
       }
 
-      state.setState(ctx.from.id, {
+      await state.setState(ctx.from.id, {
         type: 'schedule_select_group',
         schedule: parsed.schedule
       });
@@ -73,7 +73,7 @@ module.exports = (bot) => {
     } catch (e) {
       console.error('schedule parse xatolik:', e);
       await ctx.reply('❌ Xatolik yuz berdi.');
-      state.clearState(ctx.from.id);
+      await state.clearState(ctx.from.id);
     }
   });
 
@@ -81,7 +81,7 @@ module.exports = (bot) => {
   bot.action(/^sch_group:(-?\d+)$/, async (ctx) => {
     try {
       const groupId = Number(ctx.match[1]);
-      const s = state.getState(ctx.from.id);
+      const s = await state.getState(ctx.from.id);
       if (!s || s.type !== 'schedule_select_group') {
         await ctx.answerCbQuery('⏱ Vaqt tugagan. Qaytadan boshlang.');
         return;
@@ -101,7 +101,7 @@ module.exports = (bot) => {
         { parse_mode: 'Markdown' }
       ).catch(() => {});
 
-      state.clearState(ctx.from.id);
+      await state.clearState(ctx.from.id);
       await ctx.reply('Bosh menyu:', keyboards.mainMenu);
     } catch (e) {
       console.error('sch_group action xatolik:', e);

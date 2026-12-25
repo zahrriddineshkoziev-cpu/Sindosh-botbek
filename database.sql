@@ -114,3 +114,8 @@ CREATE TABLE IF NOT EXISTS autopoll_counts (
 
 CREATE INDEX IF NOT EXISTS idx_ratings_group ON ratings(group_id);
 CREATE INDEX IF NOT EXISTS idx_violations_user_day ON violations(telegram_id, created_at);
+CREATE TABLE IF NOT EXISTS user_states (
+  telegram_id BIGINT PRIMARY KEY,
+  state JSONB NOT NULL,
+  updated_at TIMESTAMP DEFAULT NOW()
+);

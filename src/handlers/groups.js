@@ -2,6 +2,7 @@
 const { Markup } = require('telegraf');
 const { q } = require('../db');
 const keyboards = require('../keyboards');
+const stickers = require('../stickers');
 
 module.exports = (bot) => {
   // "➕ Guruh qo'shish" tugmasi

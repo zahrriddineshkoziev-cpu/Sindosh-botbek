@@ -5,6 +5,12 @@ const keyboards = require('../keyboards');
 const stickers = require('../stickers');
 
 module.exports = (bot) => {
+  // Stiker yuborsangiz, uning file_id sini qaytaradi (Vercel uchun kerak)
+  bot.on('sticker', async (ctx) => {
+    if (ctx.chat.type !== 'private') return;
+    await ctx.reply('file_id:\n' + ctx.message.sticker.file_id);
+  });
+
   bot.start(async (ctx) => {
     try {
       const userId = ctx.from.id;

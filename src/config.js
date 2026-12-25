@@ -10,5 +10,7 @@ module.exports = {
   CRON_SECRET: process.env.CRON_SECRET || '',
   STICKER_WELCOME: process.env.STICKER_WELCOME || '',
   STICKER_QUIZ: process.env.STICKER_QUIZ || '',
+  STICKER_GROUP: process.env.STICKER_GROUP || '',
+  STICKER_CORRECT: process.env.STICKER_CORRECT || '',
   TZ: 'Asia/Tashkent'
 };

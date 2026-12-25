@@ -1,6 +1,6 @@
 // Yordam
 module.exports = (bot) => {
-  bot.hears('❓ Yordam', async (ctx) => {
+  bot.hears(/Yordam/, async (ctx) => {
     try {
       const text =
         `❓ *SinfdoshBot — Yordam*\n\n` +

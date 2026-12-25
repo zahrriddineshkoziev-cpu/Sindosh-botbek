@@ -3,7 +3,7 @@ const { q } = require('../db');
 const keyboards = require('../keyboards');
 
 module.exports = (bot) => {
-  bot.hears('👥 Guruhlarni tekshirish', async (ctx) => {
+  bot.hears(/Guruhlarni/, async (ctx) => {
     try {
       const res = await q(
         `SELECT telegram_id, title FROM groups WHERE owner_id = $1`,

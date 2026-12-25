@@ -32,7 +32,7 @@ function pickQuestions(subject, count = 10) {
 
 module.exports = (bot) => {
   // "🏆 Viktorina boshlash" tugmasi
-  bot.hears('🏆 Viktorina boshlash', async (ctx) => {
+  bot.hears(/Viktorina/, async (ctx) => {
     try {
       const gr = await q(`SELECT COUNT(*) as cnt FROM groups WHERE owner_id = $1`, [ctx.from.id]);
       if (Number(gr.rows[0]?.cnt || 0) === 0) {

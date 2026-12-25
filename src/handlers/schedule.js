@@ -7,7 +7,7 @@ const { saveSchedule } = require('../services/scheduleService');
 
 module.exports = (bot) => {
   // "📚 Darslik qo'shish" tugmasi
-  bot.hears(/Darslik/shish', async (ctx) => {
+  bot.hears(/Darslik/, async (ctx) => {
     try {
       // Guruhlar borligini tekshir
       const gr = await q(`SELECT COUNT(*) as cnt FROM groups WHERE owner_id = $1`, [ctx.from.id]);

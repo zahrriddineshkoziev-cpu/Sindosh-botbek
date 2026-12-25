@@ -224,6 +224,9 @@ module.exports = (bot) => {
   });
 };
 
+// Markdown belgilarini qochirish
+function esc(t) { return String(t).replace(/([_*`\[\]])/g, '\\$1'); }
+
 // Statistika yuborish
 async function sendPollStats(telegram, pollId, groupId, isInitial) {
   try {
@@ -249,16 +252,16 @@ async function sendPollStats(telegram, pollId, groupId, isInitial) {
     } catch (e) { /* ignore */ }
 
     // Statistika tuzish
-    let text = `📊 *${poll.name} — Statistika*\n\n`;
-    text += `❓ ${poll.question}\n\n`;
+    let text = `📊 *${esc(poll.name)} — Statistika*\n\n`;
+    text += `❓ ${esc(poll.question)}\n\n`;
 
     for (const opt of options) {
       const voters = votesRes.rows.filter(v => v.option_id === opt.id);
-      text += `▫️ *${opt.text}* — ${voters.length} ovoz\n`;
+      text += `▫️ *${esc(opt.text)}* — ${voters.length} ovoz\n`;
       if (voters.length > 0) {
         text += voters.map(v => {
           const name = v.username ? `@${v.username}` : (v.first_name || `User${v.telegram_id}`);
-          return `   • ${name}`;
+          return `   • ${esc(name)}`;
         }).join('\n') + '\n';
       }
       text += '\n';
